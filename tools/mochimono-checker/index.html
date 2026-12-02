@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>子連れ旅行の持ち物チェッカー｜年齢と行き先で持ち物リストを自動表示｜子連れ家族旅行ナビ</title>
+<meta name="description" content="子どもの年齢と旅行タイプ（海・山・テーマパーク・温泉・帰省）を選ぶだけで、その旅行に必要な持ち物リストを表示する無料ツールです。チェックを付けながら準備できます。入力内容はブラウザ内だけで処理され、送信・保存はされません。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F6FBFE;
+  --paper-deep:#E7F2FA;
+  --ink:#26313A;
+  --ink-soft:#57534A;
+  --ink-faint:#8A8578;
+  --blue:#2E7FC2;
+  --blue-deep:#1F639C;
+  --line:#C8DFEF;
+  --line-dark:#26313A;
+  --card:#FFFFFF;
+  --gold:#A8742A;
+  --green:#4F7D4A;
+  --serif:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",sans-serif;
+  --sans:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--sans);
+  background:var(--paper);
+  color:var(--ink);
+  font-size:16px;
+  line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--blue);color:#fff;}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem;}
+
+/* ---------- ヘッダー ---------- */
+.site-head{border-bottom:2px solid var(--line-dark);background:var(--paper);}
+.site-head-in{max-width:46rem;margin:0 auto;padding:.9rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.logo{font-family:var(--serif);font-weight:900;font-size:1.15rem;letter-spacing:.04em;text-decoration:none;color:var(--ink);white-space:nowrap;}
+.logo .accent{color:var(--blue);}
+.logo small{display:block;font-family:var(--sans);font-weight:500;font-size:.6rem;letter-spacing:.28em;color:var(--ink-faint);margin-top:.1rem;}
+.head-link{font-size:.82rem;font-weight:500;color:var(--ink-soft);text-decoration:none;border-bottom:2px solid transparent;}
+.head-link:hover{color:var(--blue);border-bottom-color:var(--blue);}
+
+/* ---------- ヒーロー ---------- */
+.hero{padding:2.2rem 0 1.2rem;text-align:center;}
+.hero .kicker{font-size:.72rem;letter-spacing:.3em;color:var(--blue);font-weight:700;}
+.hero h1{font-family:var(--serif);font-weight:900;font-size:clamp(1.6rem,6vw,2.3rem);line-height:1.35;letter-spacing:.03em;margin:.7rem 0 .8rem;}
+.hero p{color:var(--ink-soft);font-size:.95rem;max-width:34rem;margin:0 auto;}
+
+/* ---------- 入力カード ---------- */
+.tool-card{
+  background:var(--card);
+  border:1.5px solid var(--line-dark);
+  border-radius:14px;
+  padding:1.6rem 1.4rem;
+  margin:1.6rem 0 1rem;
+  box-shadow:0 4px 0 var(--paper-deep);
+}
+.tool-card .field-label{display:block;font-weight:700;font-size:.92rem;margin-bottom:.5rem;}
+.tool-card .field-note{font-size:.78rem;color:var(--ink-faint);margin:-.3rem 0 .6rem;}
+.mode-row{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.2rem;}
+.mode-row label{
+  flex:1;min-width:7.5rem;text-align:center;cursor:pointer;
+  border:1.5px solid var(--line);border-radius:999px;padding:.45rem .6rem;
+  font-size:.9rem;font-weight:600;color:var(--ink-soft);background:#fff;
+  transition:all .15s;
+}
+.mode-row input{position:absolute;opacity:0;pointer-events:none;}
+.mode-row label:has(input:checked){border-color:var(--blue);color:var(--blue-deep);background:var(--paper-deep);}
+.btn{
+  font-family:var(--sans);font-weight:700;font-size:1rem;cursor:pointer;
+  background:var(--blue);color:#fff;border:none;border-radius:10px;padding:.65rem 1.6rem;
+  transition:background .15s;width:100%;
+}
+.btn:hover{background:var(--blue-deep);}
+.btn-sub{
+  background:#fff;color:var(--ink-soft);border:1.5px solid var(--line);
+  font-size:.88rem;padding:.5rem 1.1rem;border-radius:999px;cursor:pointer;font-weight:600;font-family:var(--sans);
+}
+.btn-sub:hover{border-color:var(--blue);color:var(--blue-deep);}
+.form-error{display:none;color:var(--blue-deep);font-size:.88rem;font-weight:600;margin-top:.7rem;}
+.privacy-note{margin-top:1rem;font-size:.8rem;color:var(--ink-faint);background:var(--paper);border:1px dashed var(--line);border-radius:8px;padding:.55rem .8rem;}
+
+/* ---------- 結果 ---------- */
+.result-head{display:none;margin:2rem 0 .4rem;}
+.result-head h2{font-family:var(--serif);font-size:1.35rem;font-weight:900;letter-spacing:.03em;}
+.result-head p{color:var(--ink-soft);font-size:.9rem;margin-top:.3rem;}
+.progress-line{display:none;margin:.9rem 0 0;font-weight:700;font-size:.95rem;color:var(--blue-deep);}
+.progress-bar{display:none;height:10px;background:var(--paper-deep);border-radius:999px;overflow:hidden;margin-top:.4rem;border:1px solid var(--line);}
+.progress-bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .25s;}
+.result-actions{display:none;margin:.8rem 0 0;}
+.result-grid{margin-top:1.2rem;display:flex;flex-direction:column;gap:1rem;}
+.item{
+  background:var(--card);border:1px solid var(--line);border-left:5px solid var(--blue);
+  border-radius:10px;padding:1.1rem 1.2rem;
+}
+.item.cat-age{border-left-color:var(--gold);}
+.item.cat-type{border-left-color:var(--green);}
+.item-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;}
+.chip{font-size:.72rem;font-weight:700;letter-spacing:.06em;padding:.12rem .6rem;border-radius:999px;background:var(--paper-deep);color:var(--ink-soft);}
+.item h3{font-family:var(--serif);font-size:1.12rem;font-weight:900;margin:.45rem 0 .4rem;}
+.pack-list{list-style:none;}
+.pack-list li{
+  display:flex;align-items:flex-start;gap:.6rem;
+  padding:.5rem .3rem;border-bottom:1px dashed var(--line);cursor:pointer;
+}
+.pack-list li:last-child{border-bottom:none;}
+.pack-list input{width:1.15rem;height:1.15rem;margin-top:.32rem;accent-color:var(--blue);flex:none;cursor:pointer;}
+.pack-list .nm{font-weight:600;}
+.pack-list .nt{display:block;font-size:.82rem;color:var(--ink-soft);font-weight:400;}
+.pack-list li.done .nm{color:var(--ink-faint);text-decoration:line-through;}
+
+/* ---------- 関連リンク・注意書き・フッター ---------- */
+.related{margin:2.2rem 0 0;}
+.related h2{font-family:var(--serif);font-size:1.1rem;font-weight:900;margin-bottom:.6rem;}
+.related ul{list-style:none;}
+.related li{border-bottom:1px solid var(--line);}
+.related a{display:block;padding:.65rem .2rem;text-decoration:none;font-weight:600;font-size:.95rem;color:var(--ink);}
+.related a:hover{color:var(--blue);}
+.related .arr{color:var(--blue);margin-left:.4rem;}
+.disclaimer{
+  margin:2.2rem 0;background:var(--paper-deep);border-radius:10px;padding:1.1rem 1.2rem;
+  font-size:.84rem;color:var(--ink-soft);
+}
+.disclaimer h2{font-size:.95rem;font-family:var(--serif);color:var(--ink);margin-bottom:.4rem;}
+.disclaimer ul{padding-left:1.2rem;}
+.site-foot{border-top:1px solid var(--line);margin-top:2.6rem;padding:1.4rem 0 2.2rem;text-align:center;font-size:.82rem;color:var(--ink-faint);}
+.site-foot a{color:var(--ink-soft);font-weight:600;text-decoration:none;}
+.site-foot a:hover{color:var(--blue);}
+
+@media (max-width:560px){
+  .tool-card{padding:1.3rem 1rem;}
+  .mode-row label{min-width:6.4rem;}
+  .item{padding:1rem;}
+}
+@media print{
+  .tool-card,.result-actions,.site-head,.hero p,.progress-bar{display:none;}
+  body{background:#fff;}
+  .item{break-inside:avoid;border:1px solid #ccc;}
+  .pack-list li.done .nm{text-decoration:none;color:var(--ink);}
+}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="site-head-in">
+    <a class="logo" href="../../">子連れ家族旅行<span class="accent">ナビ</span><small>FREE TOOL</small></a>
+    <a class="head-link" href="../../">記事一覧へ</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="kicker">FREE TOOL</p>
+    <h1>子連れ旅行の<br>持ち物チェッカー</h1>
+    <p>子どもの年齢と行き先のタイプを選ぶだけで、その旅行に必要な持ち物リストを表示します。リストにチェックを付けながら準備できるので、出発前の「あれ入れたっけ？」を減らせます。</p>
+  </section>
+
+  <section class="tool-card" aria-label="入力フォーム">
+    <span class="field-label" id="age-label">子どもの年齢（複数選べます）</span>
+    <div class="mode-row" role="group" aria-labelledby="age-label">
+      <label><input type="checkbox" class="f-age" value="baby">0〜1歳</label>
+      <label><input type="checkbox" class="f-age" value="toddler" checked>2〜3歳</label>
+      <label><input type="checkbox" class="f-age" value="kid">4〜6歳</label>
+      <label><input type="checkbox" class="f-age" value="school">7歳以上</label>
+    </div>
+    <span class="field-label" id="type-label">旅行タイプ</span>
+    <div class="mode-row" role="radiogroup" aria-labelledby="type-label">
+      <label><input type="radio" name="type" value="umi">海・プール</label>
+      <label><input type="radio" name="type" value="yama">山・キャンプ</label>
+      <label><input type="radio" name="type" value="themepark" checked>テーマパーク</label>
+      <label><input type="radio" name="type" value="onsen">温泉・街歩き</label>
+      <label><input type="radio" name="type" value="kisei">帰省・実家</label>
+    </div>
+    <span class="field-label" id="nights-label">泊数</span>
+    <div class="mode-row" role="radiogroup" aria-labelledby="nights-label">
+      <label><input type="radio" name="nights" value="day">日帰り</label>
+      <label><input type="radio" name="nights" value="1" checked>1泊</label>
+      <label><input type="radio" name="nights" value="2">2泊</label>
+      <label><input type="radio" name="nights" value="3">3泊以上</label>
+    </div>
+    <button type="button" class="btn" id="build">持ち物リストを表示する</button>
+    <p class="form-error" id="form-error">子どもの年齢を1つ以上選んでください。</p>
+    <p class="privacy-note">選んだ年齢や行き先は、お使いのブラウザの中だけでリスト作成に使われます。サーバーへの送信や保存は一切行いません（チェックの状態も保存されません）。</p>
+  </section>
+
+  <section aria-live="polite">
+    <div class="result-head" id="result-head">
+      <h2 id="result-title">持ち物リスト</h2>
+      <p id="result-sub"></p>
+    </div>
+    <p class="progress-line" id="progress-line"></p>
+    <div class="progress-bar" id="progress-bar"><i id="progress-fill"></i></div>
+    <div class="result-grid" id="result-grid"></div>
+    <div class="result-actions" id="result-actions">
+      <button type="button" class="btn-sub" id="print-btn">このリストを印刷する</button>
+    </div>
+  </section>
+
+  <nav class="related">
+    <h2>あわせて読みたい</h2>
+    <ul>
+      <li><a href="../../mochimono.html">子連れ旅行の持ち物リスト｜年齢別チェックリストと忘れがちなもの<span class="arr">→</span></a></li>
+      <li><a href="../../hotel.html">子連れホテル・宿の選び方｜和室、添い寝、キッズスペース、食事のチェックポイント<span class="arr">→</span></a></li>
+      <li><a href="../../shinkansen.html">子連れ新幹線・飛行機の乗り方｜座席選びとぐずり対策、ベビーカーの扱い<span class="arr">→</span></a></li>
+      <li><a href="../../hiyou.html">家族旅行の費用を抑えるコツ｜早期予約、平日利用、ポイント活用の基本<span class="arr">→</span></a></li>
+    </ul>
+  </nav>
+
+  <section class="disclaimer">
+    <h2>ご利用にあたって</h2>
+    <ul>
+      <li>このリストは一般的な目安です。行き先の施設の設備（ベビーカーのレンタル、アメニティの有無など）や季節・天気によって必要なものは変わります。出発前に行き先の公式案内もあわせてご確認ください。</li>
+      <li>保険証や母子健康手帳は、原本ではなくコピーやスマートフォンの写真でも受診時に役立つ場合があります。常備薬は普段使っているものを、使い慣れた量でお持ちください。</li>
+      <li>着替えのセット数は「トップス・ボトムス・下着・靴下」を1セットとして数えています。汚れやすい時期の子は、表示より1セット多めが安心です。</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <p><a href="../../">子連れ家族旅行ナビ</a> の無料ツールです</p>
+  <p>持ち物の詳しい解説はサイト内の記事をご覧ください。</p>
+  <p style="margin-top:.6rem;">© 家族旅行ラボ編集部</p>
+</footer>
+
+<script>
+'use strict';
+/* ================================================================
+   持ち物データとリスト生成ロジック
+   buildPackingList(ages, type, nights)
+     ages: ['baby'|'toddler'|'kid'|'school']（複数可）
+     type: 'umi'|'yama'|'themepark'|'onsen'|'kisei'
+     nights: 'day'|'1'|'2'|'3'
+   ================================================================ */
+var AGE_LABELS = { baby: '0〜1歳', toddler: '2〜3歳', kid: '4〜6歳', school: '7歳以上' };
+var TYPE_LABELS = { umi: '海・プール', yama: '山・キャンプ', themepark: 'テーマパーク', onsen: '温泉・街歩き', kisei: '帰省・実家' };
+var NIGHTS_LABELS = { day: '日帰り', '1': '1泊', '2': '2泊', '3': '3泊以上' };
+
+function clothesSetText(nights) {
+  if (nights === 'day') return '着替え1セット（汚れたときの替え）';
+  if (nights === '1') return '着替え2セット';
+  if (nights === '2') return '着替え3セット';
+  return '着替え3〜4セット（＋洗濯ネット）';
+}
+function baseItems(nights) {
+  var items = [
+    { name: clothesSetText(nights), note: 'トップス・ボトムス・下着・靴下を1セットとして' },
+    { name: '下着・靴下の予備', note: '汗をかいた日や濡れた日に' }
+  ];
+  if (nights !== 'day') {
+    items.push({ name: 'パジャマ・部屋着', note: '' });
+  }
+  items.push({ name: '薄手の上着・羽織もの', note: '冷房や朝晩の冷え対策に' });
+  items.push({ name: '帽子', note: '日差し対策。あごひも付きが落としにくい' });
+  items.push({ name: '水筒・マグ', note: '中身は現地で補充できるように' });
+  items.push({ name: 'おやつ', note: '移動中や待ち時間のぐずり対策に。小分けのものが便利' });
+  items.push({ name: 'ウェットティッシュ・除菌シート', note: '手口拭きとテーブル拭きに' });
+  items.push({ name: 'ハンカチ・ミニタオル', note: '1人1枚＋予備1枚' });
+  items.push({ name: '歯ブラシ・歯みがき用品', note: '宿のアメニティは大人用だけのことが多い' });
+  items.push({ name: '日焼け止め', note: '子ども用の低刺激タイプを' });
+  items.push({ name: '虫よけ', note: '屋外に出る日は忘れずに' });
+  items.push({ name: '常備薬・体温計', note: '解熱剤など、普段使っているものを' });
+  items.push({ name: '絆創膏・消毒用品', note: '転んだときの応急手当てに' });
+  items.push({ name: '健康保険証・母子健康手帳のコピー', note: '受診時に必要。写真データでも可' });
+  items.push({ name: 'ビニール袋（大・小）', note: '汚れもの・濡れもの・ゴミ入れに何枚か' });
+  items.push({ name: 'スマートフォンの充電器・モバイルバッテリー', note: '写真と連絡用に' });
+  return items;
+}
+var AGE_ITEMS = {
+  baby: [
+    { name: '粉ミルク・液体ミルクと哺乳瓶', note: '使い慣れたものを。液体ミルクは調乳いらずで便利' },
+    { name: '離乳食・ベビーフード', note: '月齢に合ったものを食数分＋予備' },
+    { name: 'おむつ（多め）', note: '普段の1.5倍が目安。現地調達が難しい場所では特に' },
+    { name: 'おしりふき', note: 'おむつ替えと手口拭きを兼ねて大判を' },
+    { name: '抱っこ紐', note: 'ベビーカーが使えない場所の移動に' },
+    { name: 'ガーゼ・スタイ（多め）', note: 'よだれや吐き戻しの対策に' },
+    { name: 'お気に入りのおもちゃ・絵本', note: '移動中と寝かしつけ用に小さなものを' },
+    { name: '哺乳瓶の洗浄用品', note: 'スポンジと洗剤の小分け、または使い捨て哺乳瓶' }
+  ],
+  toddler: [
+    { name: 'おむつ、またはトレーニングパンツ', note: 'トイレトレーニング中は替えを多めに' },
+    { name: 'おしりふき', note: '食事後の手口拭きにも使うため多めに' },
+    { name: '食事用エプロン・子ども用スプーンとフォーク', note: '外食先に子ども用カトラリーがない場合に' },
+    { name: '着替えを1セット追加', note: '食べこぼしと水遊びで汚れやすい時期' },
+    { name: 'お気に入りのおもちゃ・シールブック', note: '移動中の時間つぶしに' },
+    { name: 'ベビーカー、または抱っこ紐', note: '歩ける距離と当日の体力に合わせて' }
+  ],
+  kid: [
+    { name: '自分で持てる小さなリュック', note: 'おもちゃと水筒を入れて「自分の荷物」に' },
+    { name: 'お絵かきセット・シールブック', note: '移動中と待ち時間用に' },
+    { name: '着替えを1セット追加', note: '汗と汚れの対策に' },
+    { name: '子ども用の傘・レイングッズ', note: '急な雨の日に' }
+  ],
+  school: [
+    { name: '自分で持てるリュック', note: '着替えと暇つぶし用品は自分で管理' },
+    { name: '本・ゲームなどの暇つぶし用品', note: '移動時間の長さに合わせて' },
+    { name: '子ども用の傘・レイングッズ', note: '急な雨の日に' },
+    { name: '小銭入れ・交通系ICカード', note: '自分で払う経験にも' }
+  ]
+};
+var TYPE_ITEMS = {
+  umi: [
+    { name: '水着', note: '着替え用にもう1着あると安心' },
+    { name: 'ラッシュガード', note: '日焼けと擦り傷の対策に' },
+    { name: '浮き輪・アームリング、またはライフジャケット', note: '年齢と泳力に合ったものを' },
+    { name: 'ビーチタオル・大きめタオル', note: '体を拭く用と敷く用' },
+    { name: 'マリンシューズ・サンダル', note: '熱い砂浜と岩場の対策に' },
+    { name: '防水ポーチ', note: 'スマートフォンと貴重品入れに' },
+    { name: '濡れもの用の大きめビニール袋', note: '水着とタオルの持ち帰りに' },
+    { name: '日焼け止め（ウォータープルーフ）', note: '2〜3時間おきに塗り直しを' }
+  ],
+  yama: [
+    { name: '長袖・長ズボン', note: '虫刺されと擦り傷の対策に' },
+    { name: '防寒着（フリースなど）', note: '山は朝晩冷えます' },
+    { name: '歩きやすい靴・替えの靴下', note: '履き慣れた靴で。靴下は濡れ対策に予備を' },
+    { name: 'レインウェア・折りたたみ傘', note: '山の天気は変わりやすい' },
+    { name: '虫よけ・かゆみ止め', note: '刺された後の薬もセットで' },
+    { name: '懐中電灯・ヘッドライト', note: '夜の移動とトイレに' },
+    { name: '軍手・帽子（つば広）', note: '自然遊びと日差し対策に' }
+  ],
+  themepark: [
+    { name: 'ベビーカー', note: 'レンタルの有無と予約を事前に確認' },
+    { name: 'チケット・予約の確認画面', note: 'スクリーンショットでも保存しておくと安心' },
+    { name: '帽子・日傘', note: '並ぶ時間の日差し対策に' },
+    { name: '冷却グッズ（冷却タオル・携帯扇風機）', note: '夏場は熱中症対策に必須' },
+    { name: 'レジャーシート', note: 'パレード待ちと休憩に' },
+    { name: '軽食・おやつ（多め）', note: 'レストランの待ち時間対策に' },
+    { name: '迷子対策（連絡先カード）', note: '服のポケットやタグに連絡先を' }
+  ],
+  onsen: [
+    { name: 'タオル（フェイスタオルとバスタオル）', note: '宿で用意があるか事前に確認' },
+    { name: '濡れもの用のビニール袋', note: '水着や濡れたタオルの持ち運びに' },
+    { name: '着替えの下着（多め）', note: '入浴回数が増える分を' },
+    { name: '子どもの入浴用品', note: 'ベビーソープなど普段使っているものを小分けに' },
+    { name: '歩きやすい靴・滑りにくいサンダル', note: '温泉街の石畳は滑りやすい' },
+    { name: '小銭入れ', note: '足湯や売店、ゲームコーナー用に' }
+  ],
+  kisei: [
+    { name: '手土産', note: '日持ちするものを。到着日に渡せるように手荷物へ' },
+    { name: 'いつものおもちゃ・絵本', note: '慣れない場所でも落ち着けるように' },
+    { name: '子どもの好きなおやつ', note: '移動中と滞在中の分' },
+    { name: '充電器（予備ケーブル）', note: '滞在が長くなりがちなため' },
+    { name: '洗濯ネット', note: '実家で洗濯する前提なら着替えは少なめでよい' }
+  ]
+};
+function buildPackingList(ages, type, nights) {
+  ages = Array.isArray(ages) ? ages : [];
+  if (!TYPE_ITEMS[type]) type = 'themepark';
+  if (['day', '1', '2', '3'].indexOf(nights) < 0) nights = '1';
+  var seen = {};
+  function dedupe(list) {
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      if (seen[list[i].name]) continue;
+      seen[list[i].name] = true;
+      out.push(list[i]);
+    }
+    return out;
+  }
+  var groups = [];
+  groups.push({ key: 'base', title: 'いつもの必需品', items: dedupe(baseItems(nights)) });
+  var ageItems = [];
+  var ageOrder = ['baby', 'toddler', 'kid', 'school'];
+  for (var a = 0; a < ageOrder.length; a++) {
+    if (ages.indexOf(ageOrder[a]) >= 0) {
+      ageItems = ageItems.concat(AGE_ITEMS[ageOrder[a]]);
+    }
+  }
+  if (ageItems.length > 0) {
+    groups.push({ key: 'age', title: '年齢に合わせて追加', items: dedupe(ageItems) });
+  }
+  groups.push({ key: 'type', title: '行き先に合わせて追加（' + TYPE_LABELS[type] + '）', items: dedupe(TYPE_ITEMS[type].slice()) });
+  var total = 0;
+  for (var g = 0; g < groups.length; g++) total += groups[g].items.length;
+  return { groups: groups, total: total, type: type, nights: nights };
+}
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function renderResult(r) {
+  var html = '';
+  for (var g = 0; g < r.groups.length; g++) {
+    var grp = r.groups[g];
+    var cls = grp.key === 'age' ? ' cat-age' : (grp.key === 'type' ? ' cat-type' : '');
+    html += '<article class="item' + cls + '">'
+      + '<div class="item-head"><span class="chip">' + grp.items.length + ' 点</span></div>'
+      + '<h3>' + esc(grp.title) + '</h3>'
+      + '<ul class="pack-list">';
+    for (var i = 0; i < grp.items.length; i++) {
+      var it = grp.items[i];
+      html += '<li><input type="checkbox" class="pack-check"><span><span class="nm">' + esc(it.name) + '</span>'
+        + (it.note ? '<span class="nt">' + esc(it.note) + '</span>' : '')
+        + '</span></li>';
+    }
+    html += '</ul></article>';
+  }
+  return html;
+}
+
+/* ================================================================
+   画面初期化（ブラウザ環境でのみ実行）
+   ================================================================ */
+if (typeof window !== 'undefined' && typeof document !== 'undefined' && document.getElementById) {
+  document.addEventListener('DOMContentLoaded', function () {
+    var error = document.getElementById('form-error');
+    var head = document.getElementById('result-head');
+    var sub = document.getElementById('result-sub');
+    var grid = document.getElementById('result-grid');
+    var actions = document.getElementById('result-actions');
+    var progLine = document.getElementById('progress-line');
+    var progBar = document.getElementById('progress-bar');
+    var progFill = document.getElementById('progress-fill');
+
+    function updateProgress() {
+      var boxes = grid.querySelectorAll('.pack-check');
+      var done = 0;
+      for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) done++;
+      progLine.textContent = '準備できたもの：' + done + ' / ' + boxes.length + ' 点' + (boxes.length > 0 && done === boxes.length ? '　準備完了です。良い旅を！' : '');
+      progFill.style.width = (boxes.length ? (done / boxes.length * 100) : 0) + '%';
+    }
+    function build() {
+      var ageEls = document.querySelectorAll('.f-age:checked');
+      var ages = [];
+      for (var i = 0; i < ageEls.length; i++) ages.push(ageEls[i].value);
+      if (ages.length === 0) {
+        error.style.display = 'block';
+        return;
+      }
+      error.style.display = 'none';
+      var type = document.querySelector('input[name="type"]:checked').value;
+      var nights = document.querySelector('input[name="nights"]:checked').value;
+      var r = buildPackingList(ages, type, nights);
+      var ageText = ages.map(function (a) { return AGE_LABELS[a]; }).join('・');
+      sub.textContent = ageText + 'のお子さん × ' + TYPE_LABELS[type] + ' × ' + NIGHTS_LABELS[nights] + ' のリスト（全' + r.total + '点）です。詰めたものからチェックを付けてください。';
+      grid.innerHTML = renderResult(r);
+      var boxes = grid.querySelectorAll('.pack-check');
+      for (var j = 0; j < boxes.length; j++) {
+        boxes[j].addEventListener('change', function () {
+          this.closest('li').classList.toggle('done', this.checked);
+          updateProgress();
+        });
+      }
+      head.style.display = 'block';
+      progLine.style.display = 'block';
+      progBar.style.display = 'block';
+      actions.style.display = 'block';
+      updateProgress();
+      head.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    document.getElementById('build').addEventListener('click', build);
+    document.getElementById('print-btn').addEventListener('click', function () { window.print(); });
+  });
+}
+</script>
+</body>
+</html>
