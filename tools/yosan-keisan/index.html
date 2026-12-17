@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>子連れ旅行の予算計算｜人数・泊数・交通手段で費用の内訳を表示｜子連れ家族旅行ナビ</title>
+<meta name="description" content="人数・泊数・交通手段と宿泊・交通の単価を入れるだけで、子連れ旅行全体の費用目安と内訳を表示する無料ツールです。子どもの料金割合も調整できます。入力内容はブラウザ内だけで処理され、送信・保存はされません。">
+<link rel="canonical" href="https://omni-labo.github.io/ryoko-navi/tools/yosan-keisan/">
+<meta property="og:title" content="子連れ旅行の予算計算｜人数・泊数・交通手段で費用の内訳を表示｜子連れ家族旅行ナビ">
+<meta property="og:description" content="人数・泊数・交通手段と宿泊・交通の単価を入れるだけで、子連れ旅行全体の費用目安と内訳を表示する無料ツールです。子どもの料金割合も調整できます。入力内容はブラウザ内だけで処理され、送信・保存はされません。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://omni-labo.github.io/ryoko-navi/tools/yosan-keisan/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F6FBFE;
+  --paper-deep:#E7F2FA;
+  --ink:#26313A;
+  --ink-soft:#57534A;
+  --ink-faint:#8A8578;
+  --blue:#2E7FC2;
+  --blue-deep:#1F639C;
+  --line:#C8DFEF;
+  --line-dark:#26313A;
+  --card:#FFFFFF;
+  --gold:#A8742A;
+  --green:#4F7D4A;
+  --serif:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",sans-serif;
+  --sans:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--sans);
+  background:var(--paper);
+  color:var(--ink);
+  font-size:16px;
+  line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--blue);color:#fff;}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem;}
+
+/* ---------- ヘッダー ---------- */
+.site-head{border-bottom:2px solid var(--line-dark);background:var(--paper);}
+.site-head-in{max-width:46rem;margin:0 auto;padding:.9rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.logo{font-family:var(--serif);font-weight:900;font-size:1.15rem;letter-spacing:.04em;text-decoration:none;color:var(--ink);white-space:nowrap;}
+.logo .accent{color:var(--blue);}
+.logo small{display:block;font-family:var(--sans);font-weight:500;font-size:.6rem;letter-spacing:.28em;color:var(--ink-faint);margin-top:.1rem;}
+.head-link{font-size:.82rem;font-weight:500;color:var(--ink-soft);text-decoration:none;border-bottom:2px solid transparent;}
+.head-link:hover{color:var(--blue);border-bottom-color:var(--blue);}
+
+/* ---------- ヒーロー ---------- */
+.hero{padding:2.2rem 0 1.2rem;text-align:center;}
+.hero .kicker{font-size:.72rem;letter-spacing:.3em;color:var(--blue);font-weight:700;}
+.hero h1{font-family:var(--serif);font-weight:900;font-size:clamp(1.6rem,6vw,2.3rem);line-height:1.35;letter-spacing:.03em;margin:.7rem 0 .8rem;}
+.hero p{color:var(--ink-soft);font-size:.95rem;max-width:34rem;margin:0 auto;}
+
+/* ---------- 入力カード ---------- */
+.tool-card{
+  background:var(--card);
+  border:1.5px solid var(--line-dark);
+  border-radius:14px;
+  padding:1.6rem 1.4rem;
+  margin:1.6rem 0 1rem;
+  box-shadow:0 4px 0 var(--paper-deep);
+}
+.tool-card .field-label{display:block;font-weight:700;font-size:.92rem;margin-bottom:.5rem;}
+.tool-card .field-note{font-size:.78rem;color:var(--ink-faint);margin:-.3rem 0 .6rem;}
+.mode-row{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.2rem;}
+.mode-row label{
+  flex:1;min-width:7.5rem;text-align:center;cursor:pointer;
+  border:1.5px solid var(--line);border-radius:999px;padding:.45rem .6rem;
+  font-size:.9rem;font-weight:600;color:var(--ink-soft);background:#fff;
+  transition:all .15s;
+}
+.mode-row input{position:absolute;opacity:0;pointer-events:none;}
+.mode-row label:has(input:checked){border-color:var(--blue);color:var(--blue-deep);background:var(--paper-deep);}
+.btn{
+  font-family:var(--sans);font-weight:700;font-size:1rem;cursor:pointer;
+  background:var(--blue);color:#fff;border:none;border-radius:10px;padding:.65rem 1.6rem;
+  transition:background .15s;width:100%;
+}
+.btn:hover{background:var(--blue-deep);}
+.btn-sub{
+  background:#fff;color:var(--ink-soft);border:1.5px solid var(--line);
+  font-size:.88rem;padding:.5rem 1.1rem;border-radius:999px;cursor:pointer;font-weight:600;font-family:var(--sans);
+}
+.btn-sub:hover{border-color:var(--blue);color:var(--blue-deep);}
+.form-error{display:none;color:var(--blue-deep);font-size:.88rem;font-weight:600;margin-top:.7rem;}
+.privacy-note{margin-top:1rem;font-size:.8rem;color:var(--ink-faint);background:var(--paper);border:1px dashed var(--line);border-radius:8px;padding:.55rem .8rem;}
+
+/* ---------- 結果 ---------- */
+.result-head{display:none;margin:2rem 0 .4rem;}
+.result-head h2{font-family:var(--serif);font-size:1.35rem;font-weight:900;letter-spacing:.03em;}
+.result-head p{color:var(--ink-soft);font-size:.9rem;margin-top:.3rem;}
+.progress-line{display:none;margin:.9rem 0 0;font-weight:700;font-size:.95rem;color:var(--blue-deep);}
+.progress-bar{display:none;height:10px;background:var(--paper-deep);border-radius:999px;overflow:hidden;margin-top:.4rem;border:1px solid var(--line);}
+.progress-bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .25s;}
+.result-actions{display:none;margin:.8rem 0 0;}
+.result-grid{margin-top:1.2rem;display:flex;flex-direction:column;gap:1rem;}
+.item{
+  background:var(--card);border:1px solid var(--line);border-left:5px solid var(--blue);
+  border-radius:10px;padding:1.1rem 1.2rem;
+}
+.item.cat-age{border-left-color:var(--gold);}
+.item.cat-type{border-left-color:var(--green);}
+.item-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;}
+.chip{font-size:.72rem;font-weight:700;letter-spacing:.06em;padding:.12rem .6rem;border-radius:999px;background:var(--paper-deep);color:var(--ink-soft);}
+.item h3{font-family:var(--serif);font-size:1.12rem;font-weight:900;margin:.45rem 0 .4rem;}
+.pack-list{list-style:none;}
+.pack-list li{
+  display:flex;align-items:flex-start;gap:.6rem;
+  padding:.5rem .3rem;border-bottom:1px dashed var(--line);cursor:pointer;
+}
+.pack-list li:last-child{border-bottom:none;}
+.pack-list input{width:1.15rem;height:1.15rem;margin-top:.32rem;accent-color:var(--blue);flex:none;cursor:pointer;}
+.pack-list .nm{font-weight:600;}
+.pack-list .nt{display:block;font-size:.82rem;color:var(--ink-soft);font-weight:400;}
+.pack-list li.done .nm{color:var(--ink-faint);text-decoration:line-through;}
+
+/* ---------- 関連リンク・注意書き・フッター ---------- */
+.related{margin:2.2rem 0 0;}
+.related h2{font-family:var(--serif);font-size:1.1rem;font-weight:900;margin-bottom:.6rem;}
+.related ul{list-style:none;}
+.related li{border-bottom:1px solid var(--line);}
+.related a{display:block;padding:.65rem .2rem;text-decoration:none;font-weight:600;font-size:.95rem;color:var(--ink);}
+.related a:hover{color:var(--blue);}
+.related .arr{color:var(--blue);margin-left:.4rem;}
+.disclaimer{
+  margin:2.2rem 0;background:var(--paper-deep);border-radius:10px;padding:1.1rem 1.2rem;
+  font-size:.84rem;color:var(--ink-soft);
+}
+.disclaimer h2{font-size:.95rem;font-family:var(--serif);color:var(--ink);margin-bottom:.4rem;}
+.disclaimer ul{padding-left:1.2rem;}
+.site-foot{border-top:1px solid var(--line);margin-top:2.6rem;padding:1.4rem 0 2.2rem;text-align:center;font-size:.82rem;color:var(--ink-faint);}
+.site-foot a{color:var(--ink-soft);font-weight:600;text-decoration:none;}
+.site-foot a:hover{color:var(--blue);}
+
+@media (max-width:560px){
+  .tool-card{padding:1.3rem 1rem;}
+  .mode-row label{min-width:6.4rem;}
+  .item{padding:1rem;}
+}
+@media print{
+  .tool-card,.result-actions,.site-head,.hero p,.progress-bar{display:none;}
+  body{background:#fff;}
+  .item{break-inside:avoid;border:1px solid #ccc;}
+  .pack-list li.done .nm{text-decoration:none;color:var(--ink);}
+}
+
+.pr-note{font-size:.8rem;color:var(--ink-faint);text-align:center;margin:.6rem 0 0;}
+.select-input select{font-family:var(--sans);font-size:1rem;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:.5rem .7rem;background:#fff;}
+.err{display:none;color:#B0483A;font-weight:700;font-size:.9rem;margin-top:.8rem;}
+.pack-list{list-style:none;margin-top:.6rem;}
+.pack-list li{display:flex;gap:.6rem;align-items:flex-start;padding:.35rem 0;border-bottom:1px dashed var(--line);font-size:.95rem;}
+.pack-list li:last-child{border-bottom:none;}
+.pack-list input{width:1.15rem;height:1.15rem;margin-top:.3rem;flex:none;}
+.pack-list li.done .nm{color:var(--ink-faint);text-decoration:line-through;}
+.pack-list .qty{margin-left:auto;font-weight:700;white-space:nowrap;font-size:.88rem;}
+.progress-line{display:none;font-weight:700;margin-top:1rem;}
+table.tbl{width:100%;border-collapse:collapse;font-size:.93rem;margin-top:.6rem;}
+table.tbl th,table.tbl td{border-bottom:1px dashed var(--line);padding:.45rem .3rem;text-align:right;}
+table.tbl th:first-child,table.tbl td:first-child{text-align:left;}
+</style>
+</head>
+<body>
+
+<header class="site-head"><div class="site-head-in">
+<a class="logo" href="../../">子連れ家族旅行<span class="accent">ナビ</span><small>FREE TOOL</small></a>
+<a class="head-link" href="../../">記事一覧へ</a></div></header>
+<main class="wrap">
+<section class="hero"><p class="kicker">FREE TOOL</p>
+<h1>子連れ旅行の<br>予算計算</h1>
+<p>人数・泊数・交通手段と、宿泊や交通の単価を入れるだけで、旅行全体の費用目安と内訳を表示します。単価は行き先に合わせて自由に変えられます。</p>
+<p class="pr-note">※このページにはアフィリエイト広告（PR）が含まれます。</p></section>
+
+<section class="tool-card" aria-label="入力フォーム">
+<h2>人数と泊数</h2>
+<div class="fee-row"><label for="adults">大人<span class="sub">中学生以上</span></label>
+<div class="fee-input"><input type="number" id="adults" min="1" step="1" value="2" inputmode="numeric"><span class="yen">人</span></div></div>
+<div class="fee-row"><label for="kids">子ども（6〜11歳）<span class="sub">小学生年代</span></label>
+<div class="fee-input"><input type="number" id="kids" min="0" step="1" value="1" inputmode="numeric"><span class="yen">人</span></div></div>
+<div class="fee-row"><label for="infants">幼児（0〜5歳）<span class="sub">添い寝・座席なしを想定</span></label>
+<div class="fee-input"><input type="number" id="infants" min="0" step="1" value="0" inputmode="numeric"><span class="yen">人</span></div></div>
+<div class="fee-row"><label for="nights">泊数<span class="sub">日帰りは0泊</span></label>
+<div class="fee-input"><input type="number" id="nights" min="0" step="1" value="1" inputmode="numeric"><span class="yen">泊</span></div></div>
+<div class="fee-row"><label for="transport">交通手段<span class="sub">子どもの料金割合の初期値が変わります</span></label>
+<div class="select-input"><select id="transport">
+<option value="car">車</option><option value="train" selected>新幹線・電車</option>
+<option value="plane">飛行機</option><option value="ferry">フェリー</option></select></div></div>
+<h2 style="margin-top:1.4rem">単価（大人1人あたり・編集できます）</h2>
+<p class="lead-note">初期値は入力例です。行き先や時期に合わせて、実際の料金に書き換えてください。「入力例を入れる」ボタンで例の数字に戻せます。</p>
+<div class="fee-row"><label for="stay">宿泊費<span class="sub">1人1泊あたり（食事なし想定）</span></label>
+<div class="fee-input"><input type="number" id="stay" min="0" step="500" value="12000" inputmode="numeric"><span class="yen">円</span></div></div>
+<div class="fee-row"><label for="fare">交通費<span class="sub">1人往復あたり。車の場合は高速代・ガソリン代の合計を大人人数で割った額</span></label>
+<div class="fee-input"><input type="number" id="fare" min="0" step="500" value="15000" inputmode="numeric"><span class="yen">円</span></div></div>
+<div class="fee-row"><label for="food">食事代<span class="sub">1人1日あたり</span></label>
+<div class="fee-input"><input type="number" id="food" min="0" step="500" value="6000" inputmode="numeric"><span class="yen">円</span></div></div>
+<div class="fee-row"><label for="play">観光・娯楽費<span class="sub">1人1日あたり（入場料など）</span></label>
+<div class="fee-input"><input type="number" id="play" min="0" step="500" value="4000" inputmode="numeric"><span class="yen">円</span></div></div>
+<div class="fee-row"><label for="other">その他（固定費）<span class="sub">お土産・レンタカー・駐車場代など旅行全体で</span></label>
+<div class="fee-input"><input type="number" id="other" min="0" step="500" value="10000" inputmode="numeric"><span class="yen">円</span></div></div>
+<h2 style="margin-top:1.4rem">子どもの料金割合（編集できます）</h2>
+<p class="lead-note">施設や会社によって異なります。鉄道の小児運賃は大人の半額が一般的です。宿の添い寝条件などに合わせて調整してください。</p>
+<div class="fee-row"><label for="kid-rate">子ども（6〜11歳）<span class="sub">大人料金に対する割合</span></label>
+<div class="fee-input"><input type="number" id="kid-rate" min="0" step="5" value="50" inputmode="numeric"><span class="yen">％</span></div></div>
+<div class="fee-row"><label for="infant-rate">幼児（0〜5歳）<span class="sub">添い寝・座席なしなら0％</span></label>
+<div class="fee-input"><input type="number" id="infant-rate" min="0" step="5" value="0" inputmode="numeric"><span class="yen">％</span></div></div>
+<button type="button" class="btn" id="calc">予算の目安を計算する</button>
+<button type="button" class="btn-sub" id="sample" style="margin-top:.8rem">入力例を入れる</button>
+<p class="privacy-note">入力内容は、お使いのブラウザの中だけで計算に使われます。サーバーへの送信や保存は一切行いません。</p>
+</section>
+
+<section aria-live="polite">
+<div class="result-head" id="result-head"><h2>予算の目安</h2></div>
+<div class="total-box" id="total-box"></div>
+<div class="rank-grid" id="rank-grid"></div>
+<div class="result-actions" id="result-actions" style="display:none">
+<button type="button" class="btn-sub" id="print-btn">この結果を印刷する</button></div>
+</section>
+
+<nav class="related"><h2>費用と準備の進め方はこちら</h2><ul>
+<li><a href="../../hiyou.html">家族旅行の費用を抑えるコツ<span class="arr">→</span></a></li>
+<li><a href="../../hotel.html">子連れホテル・宿の選び方｜和室と洋室、添い寝の料金、貸出品の確認ポイント<span class="arr">→</span></a></li>
+<li><a href="../mochimono-checker/">子連れ旅行の持ち物チェッカー｜年齢と行き先で持ち物リストを自動表示<span class="arr">→</span></a></li>
+<li><a href="../../yoyaku.html">子連れ旅行の宿泊予約のコツ｜早割・連泊、キャンセル条件の見方<span class="arr">→</span></a></li>
+</ul></nav>
+
+<section class="disclaimer"><h2>ご利用にあたって・出典</h2><ul>
+<li>表示される金額は、入力された単価をもとにした概算の目安です。実際の料金は時期・曜日・予約のタイミングで大きく変わります。予約前に各社の公式料金を確認してください。</li>
+<li>参考として、観光庁「旅行・観光消費動向調査」（2025年・年間値）では、国内の宿泊旅行は1人1回あたり平均72,412円、平均泊数は2.15泊、うち宿泊費は平均18,205円とされています。帰省や出張も含む全体の平均のため、観光目的の家族旅行とは条件が異なります。</li>
+<li>子どもの料金は、交通機関や宿泊施設ごとに年齢区分と割合が異なります。幼児でも座席や食事・寝具を使う場合は料金がかかることがあります。</li>
+</ul>
+<p style="margin-top:1rem;font-size:.9rem;">航空券と宿泊をセットで比べる（PR）：<a href="https://px.a8.net/svt/ejp?a8mat=4BIGB1+6W9V4I+4R2M+HV7V6" rel="nofollow">国内航空券＋宿泊</a></p>
+</section>
+</main>
+<footer class="site-foot"><p><a href="../../">子連れ家族旅行ナビ</a> の無料ツールです</p>
+<p class="foot-note">本サイトはアフィリエイト広告（Amazonアソシエイト、楽天アフィリエイト等）を利用しています。<br>Amazonのアソシエイトとして、当メディアは適格販売により収入を得ています。</p></footer>
+
+<script>
+'use strict';
+
+function yen(n){return Math.round(n).toLocaleString('ja-JP')+'円';}
+function calcYosan(o){
+  var days=o.nights+1;
+  var units=o.adults+o.kids*o.kidRate+o.infants*o.infantRate;
+  var rows=[
+    ['宿泊費',o.stay*o.nights*units],
+    ['交通費（往復）',o.fare*units],
+    ['食事代',o.food*days*units],
+    ['観光・娯楽費',o.play*days*units],
+    ['その他（固定費）',o.other]
+  ];
+  var total=rows.reduce(function(s,r){return s+r[1];},0);
+  return {rows:rows,total:total,days:days,people:o.adults+o.kids+o.infants};
+}
+if(typeof window!=='undefined'&&typeof document!=='undefined'&&document.getElementById){
+ document.addEventListener('DOMContentLoaded',function(){
+  function v(id){return Math.max(0,Number(document.getElementById(id).value)||0);}
+  var SAMPLE={stay:12000,fare:15000,food:6000,play:4000,other:10000};
+  document.getElementById('sample').addEventListener('click',function(){
+    Object.keys(SAMPLE).forEach(function(k){document.getElementById(k).value=SAMPLE[k];});
+  });
+  document.getElementById('transport').addEventListener('change',function(){
+    var t=this.value;
+    document.getElementById('kid-rate').value=(t==='car')?0:50;
+    document.getElementById('infant-rate').value=0;
+  });
+  document.getElementById('calc').addEventListener('click',function(){
+    var o={adults:Math.max(1,Math.floor(v('adults'))),kids:Math.floor(v('kids')),
+      infants:Math.floor(v('infants')),nights:Math.floor(v('nights')),
+      stay:v('stay'),fare:v('fare'),food:v('food'),play:v('play'),other:v('other'),
+      kidRate:v('kid-rate')/100,infantRate:v('infant-rate')/100};
+    var r=calcYosan(o);
+    var per=r.people>0?r.total/r.people:0;
+    var tb=document.getElementById('total-box');
+    tb.innerHTML='<div class="row"><span class="k">旅行全体の目安（'+r.people+'人・'+o.nights+'泊'+r.days+'日）</span><span class="v">'+yen(r.total)+'</span></div>'+
+      '<div class="row"><span class="k">1人あたり</span><span class="v" style="font-size:1.15rem">'+yen(per)+'</span></div>'+
+      '<p class="note">観光庁の調査（2025年）では国内宿泊旅行の平均は1人1回72,412円（平均2.15泊）です。帰省・出張を含む平均のため、あくまで参考としてご覧ください。</p>';
+    tb.style.display='block';
+    document.getElementById('rank-grid').innerHTML=
+      '<div class="item"><h3>費用の内訳</h3><table class="tbl"><tr><th>項目</th><th>金額</th><th>割合</th></tr>'+
+      r.rows.map(function(row){return '<tr><td>'+row[0]+'</td><td>'+yen(row[1])+'</td><td>'+(r.total>0?(row[1]/r.total*100).toFixed(0):0)+'%</td></tr>';}).join('')+
+      '</table><p style="margin-top:.6rem;font-size:.88rem">割合の大きい項目から見直すと、無理なく予算を調整できます。宿泊と交通は、予約時期や曜日で差が出やすい項目です。</p></div>';
+    document.getElementById('result-head').style.display='block';
+    document.getElementById('result-actions').style.display='block';
+    document.getElementById('result-head').scrollIntoView({behavior:'smooth'});
+  });
+  document.getElementById('print-btn').addEventListener('click',function(){window.print();});
+ });
+}
+
+</script>
+</body>
+</html>
